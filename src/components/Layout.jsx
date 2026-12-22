@@ -1,22 +1,31 @@
 import { useEffect, useState } from 'react';
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ScrambleText } from './motion/ScrambleText';
 import { RevealLines } from './motion/RevealLines';
 import { Artwork } from './Artwork';
 import { course, links } from '../data/works';
 
 const NAV = [
-  { to: '/', label: 'Work', end: true },
-  { to: '/characters', label: 'Characters' },
-  { to: '/process', label: 'Process' },
-  { to: '/#course', label: 'Course' },
+  { to: '/', label: 'Work' },
+  { to: '/#characters', label: 'Characters' },
+  { to: '/lori', label: 'Lori' },
+  { to: '/commissions', label: 'Commissions' },
   { to: '/about', label: 'About' },
 ];
 
+/** Which nav item is current. Process and Resume sit under About. */
+function isCurrent(to, pathname, hash) {
+  const [path, anchor] = to.split('#');
+  if (anchor) return pathname === '/' && hash === `#${anchor}`;
+  if (path === '/') return pathname === '/' && hash !== '#characters';
+  if (path === '/about') return ['/about', '/process', '/resume'].includes(pathname);
+  return pathname === path;
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
-  const { pathname, hash } = useLocation();
-  useEffect(() => setOpen(false), [pathname, hash]);
+  const { pathname, hash, key } = useLocation();
+  useEffect(() => setOpen(false), [pathname, hash, key]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     const onKey = (e) => e.key === 'Escape' && setOpen(false);
@@ -42,13 +51,13 @@ export function Header() {
         <ul>
           {NAV.map((n) => (
             <li key={n.label}>
-              <NavLink
+              <Link
                 to={n.to}
-                end={n.end}
-                className={({ isActive }) => (isActive && !(n.to === '/' && hash === '#course') && !(n.to === '/#course' && hash !== '#course') ? 'is-active' : '')}
+                className={isCurrent(n.to, pathname, hash) ? 'is-active' : undefined}
+                aria-current={isCurrent(n.to, pathname, hash) ? 'page' : undefined}
               >
                 <ScrambleText text={n.label} onView={false} duration={0.5} />
-              </NavLink>
+              </Link>
             </li>
           ))}
         </ul>
@@ -109,7 +118,9 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h2 className="footer-h">Learn</h2>
+            <h2 className="footer-h">Work with me</h2>
+            <Link to="/commissions">Commissions</Link>
+            <Link to="/resume">Resume</Link>
             <a href={course.url} target="_blank" rel="noopener">{course.title}</a>
           </div>
         </div>

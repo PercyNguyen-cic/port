@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { gsap, SplitText } from '../../lib/gsap';
 import { useGsapContext } from '../../hooks/useGsapContext';
+import { whenReady } from '../../lib/motionStore';
 
 /**
  * Masked line-by-line reveal. SplitText wraps each rendered line in an overflow-hidden
@@ -35,14 +36,18 @@ export function RevealLines({
         autoSplit: true,
         onSplit(self) {
           gsap.set(el, { visibility: 'visible' });
-          return gsap.from(self.lines, {
+          const tween = gsap.from(self.lines, {
             yPercent: 100,
             duration: 1.1,
             ease: 'expo.out',
             stagger,
             delay,
+            paused: immediate,
             scrollTrigger: immediate ? undefined : { trigger: el, start, once: true },
           });
+          // A page title waits for the loading screen to hand over.
+          if (immediate) whenReady(() => tween.play());
+          return tween;
         },
       });
     },

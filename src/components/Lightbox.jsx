@@ -112,11 +112,19 @@ export function LightboxProvider({ children }) {
     gsap.to(img.current, { opacity: 0, scale: reduced ? 1 : 0.96, duration: reduced ? 0.01 : 0.3, ease: 'power2.in', onComplete: finish });
   }, [state, lenis, reduced]);
 
+  // A key pressed mid-transition is remembered and played next, rather than dropped.
+  const pending = useRef(0);
+  const goRef = useRef(() => {});
   const go = useCallback(
     (dir) => {
-      if (!state || busy.current) return;
+      if (!state) return;
+      if (busy.current) {
+        pending.current += dir;
+        return;
+      }
       setZoomed(false);
-      const next = (state.index + dir + state.items.length) % state.items.length;
+      const len = state.items.length;
+      const next = (((state.index + dir) % len) + len) % len;
       if (reduced) {
         setState({ ...state, index: next });
         return;
@@ -124,19 +132,26 @@ export function LightboxProvider({ children }) {
       busy.current = true;
       gsap.to(img.current, {
         opacity: 0,
-        x: -30 * dir,
+        x: -30 * Math.sign(dir),
         duration: 0.18,
         ease: 'power2.in',
         onComplete: () => {
           setState({ ...state, index: next });
           requestAnimationFrame(() => {
-            gsap.fromTo(img.current, { opacity: 0, x: 30 * dir }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out', onComplete: () => { busy.current = false; } });
+            gsap.fromTo(img.current, { opacity: 0, x: 30 * Math.sign(dir) }, { opacity: 1, x: 0, duration: 0.45, ease: 'expo.out' });
+            busy.current = false;
+            if (pending.current) {
+              const d = pending.current;
+              pending.current = 0;
+              requestAnimationFrame(() => goRef.current(d));
+            }
           });
         },
       });
     },
     [state, reduced]
   );
+  goRef.current = go;
 
   // Zoom to actual pixels around the click point; pan by scrolling or dragging.
   const toggleZoom = (e) => {

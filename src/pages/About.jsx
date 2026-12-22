@@ -1,6 +1,7 @@
 import { RevealLines } from '../components/motion/RevealLines';
 import { ScrambleText } from '../components/motion/ScrambleText';
 import { Artwork } from '../components/Artwork';
+import { Link } from 'react-router-dom';
 import { art, course, links } from '../data/works';
 
 const portrait = art('about-portrait');
@@ -22,6 +23,20 @@ export default function About() {
             <a href={course.url} target="_blank" rel="noopener">{course.title}</a>.
           </p>
         </div>
+        <ul className="about-more" aria-label="More about my work">
+          <li>
+            <Link to="/process"><ScrambleText text="Process" onView={false} duration={0.5} /></Link>
+            <span>How a character gets made, from sketch to finished piece</span>
+          </li>
+          <li>
+            <Link to="/resume"><ScrambleText text="Resume" onView={false} duration={0.5} /></Link>
+            <span>Experience, education and skills, with a PDF to download</span>
+          </li>
+          <li>
+            <Link to="/commissions"><ScrambleText text="Commissions" onView={false} duration={0.5} /></Link>
+            <span>Rates and how to reach me</span>
+          </li>
+        </ul>
         <dl className="contact-list">
           <dt>Email</dt>
           <dd><a href={`mailto:${links.email}`}><ScrambleText text={links.email} onView={false} duration={0.6} /></a></dd>

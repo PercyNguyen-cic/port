@@ -1,6 +1,6 @@
-import { useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { motion } from '../lib/motionStore';
+import { motion, whenReady } from '../lib/motionStore';
 import { prefersReducedMotion } from '../lib/gsap';
 
 const vertex = /* glsl */ `
@@ -129,11 +129,14 @@ function InkPlane({ still }) {
 /** Fixed full-screen canvas behind every page. */
 export function InkBackground() {
   const still = prefersReducedMotion();
+  // Nothing to see under the loading screen, so don't spend the frames drawing it.
+  const [booting, setBooting] = useState(motion.booting);
+  useEffect(() => whenReady(() => setBooting(false)), []);
   return (
     <div className="webgl-bg" aria-hidden="true">
       <Canvas
         dpr={[0.75, 1]}
-        frameloop={still ? 'demand' : 'always'}
+        frameloop={booting ? 'never' : still ? 'demand' : 'always'}
         gl={{ antialias: false, alpha: false, powerPreference: 'high-performance' }}
         camera={{ position: [0, 0, 1] }}
       >

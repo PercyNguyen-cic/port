@@ -3,7 +3,7 @@
 // not_found.html is Neocities' custom 404 page; serving the app there lets the router show its own "Not here" page.
 import { copyFileSync, mkdirSync } from 'node:fs';
 
-const routes = ['characters', 'process', 'about'];
+const routes = ['characters', 'lori', 'commissions', 'process', 'about', 'resume'];
 for (const r of routes) {
   mkdirSync(`dist/${r}`, { recursive: true });
   copyFileSync('dist/index.html', `dist/${r}/index.html`);

@@ -1,14 +1,14 @@
 import { useRef } from 'react';
-import { Link } from 'react-router-dom';
 import { gsap } from '../lib/gsap';
 import { useGsapContext } from '../hooks/useGsapContext';
+import { whenReady } from '../lib/motionStore';
 import { ScrambleText } from '../components/motion/ScrambleText';
 import { RevealLines } from '../components/motion/RevealLines';
-import { HorizontalScroll } from '../components/motion/HorizontalScroll';
 import { ScrollStrip } from '../components/motion/ScrollStrip';
 import { Artwork } from '../components/Artwork';
 import { CourseSection } from '../components/Layout';
-import { art, galleryAll, galleryRows, inktober, sheetsAll } from '../data/works';
+import { CharactersSection } from '../components/CharactersSection';
+import { art, galleryAll, galleryRows, inktober } from '../data/works';
 
 function Hero() {
   const ref = useRef(null);
@@ -16,10 +16,11 @@ function Hero() {
   useGsapContext(
     ({ motion }) => {
       if (!motion) return;
-      const tl = gsap.timeline({ delay: 0.25 });
+      const tl = gsap.timeline({ delay: 0.25, paused: true });
       tl.from('.hero-line > span', { yPercent: 105, duration: 1.4, ease: 'expo.out', stagger: 0.12 })
         .from('.hero-sub', { opacity: 0, y: 16, duration: 1, ease: 'power3.out' }, '-=0.9')
         .from('.hero-cue', { opacity: 0, duration: 1 }, '-=0.6');
+      return whenReady(() => tl.play());
     },
     [],
     ref
@@ -118,32 +119,10 @@ export default function Home() {
 
       <CourseSection />
 
+      <CharactersSection />
+
       <section className="work work-more" aria-label="More work">
         <GalleryRows rows={galleryRows.slice(2)} offset={1} />
-      </section>
-
-      <section className="characters-teaser" aria-labelledby="chars-title">
-        <div className="section-head container">
-          <RevealLines as="h2" id="chars-title" className="section-title">
-            Characters
-          </RevealLines>
-          <p className="section-note">Nine character sheets for five characters. Keep scrolling to move through them.</p>
-        </div>
-        <HorizontalScroll label="Character sheets">
-          {sheetsAll.map((s, i) => (
-            <div className="hs-card" key={s.slug}>
-              <Artwork item={s} group={sheetsAll} index={i} sizes="(min-width: 900px) 140vh, 92vw" caption={false} />
-              <p className="hs-caption">
-                <ScrambleText text={s.title} />
-              </p>
-            </div>
-          ))}
-          <div className="hs-card hs-end">
-            <Link to="/characters" className="hs-end-link">
-              <ScrambleText text="See every sheet" onView={false} />
-            </Link>
-          </div>
-        </HorizontalScroll>
       </section>
 
       <section className="inktober" aria-labelledby="ink-title">

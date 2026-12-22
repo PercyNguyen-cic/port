@@ -1,20 +1,26 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useRef } from 'react';
-import { Link, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { SmoothScroll, useLenis } from './providers/SmoothScroll';
 import { LightboxProvider } from './components/Lightbox';
 import { Header, Footer } from './components/Layout';
 import { gsap, ScrollTrigger, prefersReducedMotion } from './lib/gsap';
+import { whenReady } from './lib/motionStore';
 import Home from './pages/Home';
 import { PageInk } from './components/fx/PageInk';
+import { Loader } from './components/fx/Loader';
 
 const InkBackground = lazy(() => import('./webgl/InkBackground').then((m) => ({ default: m.InkBackground })));
-const Characters = lazy(() => import('./pages/Characters'));
+const Lori = lazy(() => import('./pages/Lori'));
+const Commissions = lazy(() => import('./pages/Commissions'));
+const Resume = lazy(() => import('./pages/Resume'));
 const Process = lazy(() => import('./pages/Process'));
 const About = lazy(() => import('./pages/About'));
 
 const TITLES = {
   '/': 'Percy Nguyen | Illustrator & Splash Artist',
-  '/characters': 'Characters | Percy Nguyen',
+  '/lori': 'Time Traveller Lori | Percy Nguyen',
+  '/commissions': 'Commissions | Percy Nguyen',
+  '/resume': 'Resume | Percy Nguyen',
   '/process': 'Process | Percy Nguyen',
   '/about': 'About | Percy Nguyen',
 };
@@ -32,12 +38,13 @@ function NotFound() {
 
 /** Resets scroll on navigation, handles #anchors through Lenis, and fades each page in. */
 function RouteEffects({ mainRef }) {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   const lenis = useLenis();
   const first = useRef(true);
+  const lastPath = useRef(pathname);
 
   useLayoutEffect(() => {
-    document.title = TITLES[pathname] || 'Percy Nguyen';
+    document.title = TITLES[pathname] || (pathname === '/characters' ? TITLES['/'] : 'Page not found | Percy Nguyen');
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
     else window.scrollTo(0, 0);
     first.current = false; // page arrival is handled by <PageInk />
@@ -54,16 +61,33 @@ function RouteEffects({ mainRef }) {
     };
   }, [pathname]);
 
+  // Clicking a link to the page you're already on (e.g. Work while reading Characters) goes back to the top.
+  useEffect(() => {
+    const samePage = lastPath.current === pathname;
+    lastPath.current = pathname;
+    if (!samePage || hash) return;
+    if (lenis) lenis.scrollTo(0, { duration: 1.2 });
+    else window.scrollTo(0, 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+
   useEffect(() => {
     if (!hash) return undefined;
-    const id = setTimeout(() => {
-      const el = document.querySelector(hash);
-      if (!el) return;
-      if (lenis) lenis.scrollTo(el, { offset: -40, duration: 1.4 });
-      else el.scrollIntoView();
-    }, 250);
-    return () => clearTimeout(id);
-  }, [hash, pathname, lenis]);
+    let id = 0;
+    // On a first visit the loading screen holds the page still; jump once it hands over.
+    const cancel = whenReady(() => {
+      id = setTimeout(() => {
+        const el = document.querySelector(hash);
+        if (!el) return;
+        if (lenis) lenis.scrollTo(el, { offset: -40, duration: 1.4 });
+        else el.scrollIntoView();
+      }, 250);
+    });
+    return () => {
+      cancel();
+      clearTimeout(id);
+    };
+  }, [hash, pathname, key, lenis]);
 
   return null;
 }
@@ -77,6 +101,7 @@ export default function App() {
           <InkBackground />
         </Suspense>
         <PageInk />
+        <Loader />
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
         <main id="main" ref={main}>
@@ -84,7 +109,11 @@ export default function App() {
           <Suspense fallback={<div className="page-loading" />}>
             <Routes>
               <Route path="/" element={<Home />} />
-              <Route path="/characters" element={<Characters />} />
+              {/* Characters now live on the Work page; old links land on that section. */}
+              <Route path="/characters" element={<Navigate to="/#characters" replace />} />
+              <Route path="/lori" element={<Lori />} />
+              <Route path="/commissions" element={<Commissions />} />
+              <Route path="/resume" element={<Resume />} />
               <Route path="/process" element={<Process />} />
               <Route path="/about" element={<About />} />
               <Route path="*" element={<NotFound />} />

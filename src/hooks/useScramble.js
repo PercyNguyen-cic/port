@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '../lib/gsap';
+import { whenReady } from '../lib/motionStore';
 
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&*+=<>/\\[]0123456789';
 const LOWER = 'abcdefghijklmnopqrstuvwxyz#%&*+=<>/\\[]0123456789';
@@ -49,9 +50,13 @@ export function useScramble(ref, text, { onView = true, onHover = true, duration
       };
       raf = requestAnimationFrame(frame);
     };
+    let cancelWait = () => {};
     playRef.current = () => {
       clearTimeout(timer);
-      timer = setTimeout(play, delay * 1000);
+      cancelWait();
+      cancelWait = whenReady(() => {
+        timer = setTimeout(play, delay * 1000);
+      });
     };
 
     let io;
@@ -74,6 +79,7 @@ export function useScramble(ref, text, { onView = true, onHover = true, duration
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(timer);
+      cancelWait();
       io?.disconnect();
       hoverTarget.removeEventListener('mouseenter', play);
       el.textContent = text;

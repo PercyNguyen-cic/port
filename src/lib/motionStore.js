@@ -6,4 +6,5 @@ export const motion = {
   progress: 0, // 0..1 through the page
   mouse: { x: 0.5, y: 0.5 }, // 0..1, y up (GL convention)
   reduced: false,
+  splash: null, // { x, y (0..1, y up), t (ms) } when water is dropped on a piece; the background ripples
 };

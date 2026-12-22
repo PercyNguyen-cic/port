@@ -18,6 +18,7 @@ const fragment = /* glsl */ `
   uniform float uScroll;
   uniform float uStir;
   uniform vec2 uMouse;
+  uniform vec3 uSplash; // x, y (0..1), seconds since the drop
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
   float noise(vec2 p) {
@@ -46,6 +47,13 @@ const fragment = /* glsl */ `
     float near = exp(-dot(toMouse, toMouse) * 7.0);
     field += normalize(toMouse + 1e-4) * near * 0.18;
 
+    // A drop on a piece sends a ripple through the ink behind the page.
+    vec2 sp = (uSplash.xy - 0.5) * vec2(aspect, 1.0);
+    vec2 ds = p - sp;
+    float sd = length(ds);
+    float ring = exp(-pow((sd - uSplash.z * 0.42) * 7.0, 2.0)) * exp(-uSplash.z * 0.75);
+    field += normalize(ds + 1e-4) * ring * 0.22;
+
     vec2 q = vec2(fbm(field + vec2(0.0, t)), fbm(field + vec2(5.2, 1.3) - t));
     vec2 r = vec2(
       fbm(field + (3.2 + uStir) * q + vec2(1.7, 9.2) + t * 1.4),
@@ -64,6 +72,7 @@ const fragment = /* glsl */ `
     col = mix(col, lamp * 0.4, smoothstep(0.25, 0.75, length(q) - 0.35) * 0.65);
     col += paper * pow(smoothstep(0.62, 1.0, f * r.y * 1.25), 3.0) * 0.08;
     col += paper * near * 0.035;
+    col += paper * ring * 0.06;
 
     // Vignette and film grain.
     col *= 1.0 - 0.55 * smoothstep(0.35, 1.05, length((uv - 0.5) * vec2(aspect * 0.8, 1.0)));
@@ -85,6 +94,7 @@ function InkPlane({ still }) {
       uScroll: { value: 0 },
       uStir: { value: 0 },
       uMouse: { value: [0.5, 0.5] },
+      uSplash: { value: [0.5, 0.5, 99] },
     }),
     []
   );
@@ -104,6 +114,8 @@ function InkPlane({ still }) {
     u.uMouse.value = [s.x, s.y];
     u.uScroll.value = s.scroll;
     u.uStir.value = s.stir;
+    const sp = motion.splash;
+    u.uSplash.value = sp ? [sp.x, sp.y, (performance.now() - sp.t) / 1000] : [0.5, 0.5, 99];
   });
 
   return (

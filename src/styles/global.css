@@ -86,36 +86,21 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .site-nav a { font-family: var(--f-display); font-weight: 800; font-size: 4rem; line-height: 1; text-transform: uppercase; }
 }
 
-/* ---------- Hero: Kaida, cut out and moving, above the name ---------- */
+/* ---------- Hero ---------- */
 .hero {
   min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
-  padding: calc(var(--header-h) + 8px) var(--margin) clamp(20px, 3vw, 40px);
+  padding: calc(var(--header-h) + 24px) var(--margin) clamp(20px, 3vw, 40px);
 }
-.hero-scene {
-  position: relative; width: min(100vw, (100svh - var(--header-h) - 13vw - 100px) * 2.35); aspect-ratio: 2.35;
-  align-self: center; flex: none;
-}
-.hero-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.8s; }
-.kaida-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
-.kaida-canvas.is-live { opacity: 1; }
-.kaida-canvas.is-live + .hero-still, .hero-scene:has(.kaida-canvas.is-live) .hero-still { opacity: 0; }
-.hero-name-wrap { container-type: inline-size; position: relative; z-index: 2; margin-top: -0.06em; }
 .hero-name {
-  font-family: var(--f-display); font-weight: 850; text-transform: uppercase; white-space: nowrap;
-  font-size: 19.4cqi; line-height: 0.8; letter-spacing: -0.015em; margin-left: -0.04em; margin-top: -0.24em;
-  mix-blend-mode: difference;
+  font-family: var(--f-display); font-weight: 850; text-transform: uppercase;
+  font-size: min(33vw, (100svh - 250px) / 1.56); line-height: 0.78; letter-spacing: -0.015em;
+  margin-left: -0.04em;
 }
 .hero-line { display: block; overflow: hidden; padding-top: 0.04em; }
 .hero-line > span { display: block; }
-.hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: clamp(14px, 2vw, 28px); }
+.hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: clamp(20px, 3vw, 40px); }
 .hero-sub { font-size: var(--t-lede); max-width: 30ch; line-height: 1.4; }
 .hero-cue { color: var(--ash); font-size: var(--t-small); }
-@media (max-width: 700px) {
-  /* Narrow screens: a taller window onto the painting that pans across all three figures. */
-  .hero-scene { width: calc(100% + 2 * var(--margin)); margin-inline: calc(-1 * var(--margin)); aspect-ratio: auto; height: 62svh; }
-  .hero-still { object-fit: cover; object-position: 50% 50%; }
-  .hero-name { margin-top: -0.2em; }
-}
 
 /* ---------- Quote + section heads ---------- */
 .quote { padding-block: clamp(110px, 18vw, 280px); }
@@ -163,17 +148,57 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ink-veil canvas { display: block; width: 100%; height: 100%; }
 .ink-veil-hint {
   position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
-  color: var(--ink-on-paper); font-size: 1rem; white-space: nowrap;
-  display: flex; align-items: center; gap: 10px; transition: opacity 0.4s;
+  display: grid; justify-items: center; gap: 12px; color: var(--ink-on-paper); font-size: 1rem; white-space: nowrap;
+  transition: opacity 0.4s;
 }
-.ink-veil-hint::before {
-  content: ''; width: 10px; height: 14px; background: var(--ink-on-paper);
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; clip-path: polygon(50% 0, 100% 60%, 100% 100%, 0 100%, 0 60%);
+.ink-veil-drop {
+  width: 14px; height: 20px; background: rgba(60, 46, 36, 0.75);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; clip-path: polygon(50% 0, 100% 58%, 100% 100%, 0 100%, 0 58%);
+  animation: veil-drip 2.4s cubic-bezier(0.55, 0, 0.9, 0.5) infinite;
 }
-.ink-veil:hover .ink-veil-hint { opacity: 0.6; }
+@keyframes veil-drip { 0% { transform: translateY(-14px) scaleY(1.3); opacity: 0; } 25% { opacity: 1; } 70% { transform: translateY(6px) scaleY(1); opacity: 1; } 78% { transform: translateY(8px) scale(1.6, 0.25); opacity: 0.5; } 100% { transform: translateY(8px) scale(2.4, 0.1); opacity: 0; } }
+/* A damp shadow follows the cursor across the untouched paper. */
+.ink-veil-damp {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 0.4s;
+  background: radial-gradient(circle 120px at var(--mx, -300px) var(--my, -300px), rgba(84, 66, 50, 0.16), rgba(84, 66, 50, 0.05) 60%, transparent 100%);
+}
+.ink-veil:hover .ink-veil-damp { opacity: 1; }
 .ink-veil.is-spreading { cursor: default; }
-.ink-veil.is-spreading .ink-veil-hint { opacity: 0; }
+.ink-veil.is-spreading .ink-veil-hint, .ink-veil.is-spreading .ink-veil-damp { opacity: 0; }
 .ink-veil:focus-visible { outline-offset: -6px; outline-color: var(--ink-on-paper); }
+/* Freshly revealed art is still wet: richer and darker, then it dries to its true colours. */
+.art-frame.is-drying img { animation: dry 2.2s ease-out; }
+@keyframes dry { from { filter: saturate(1.45) contrast(1.1) brightness(0.84); } to { filter: none; } }
+
+/* ---------- Loupe cursor ---------- */
+/* The outer element only follows the pointer (GSAP moves it); the lens inside does the showing. */
+.loupe { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; width: 0; height: 0; }
+.loupe-lens {
+  position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
+  border-radius: 50%; background-repeat: no-repeat; background-color: #111;
+  box-shadow: 0 0 0 1px rgba(235, 230, 220, 0.85), 0 24px 60px rgba(0, 0, 0, 0.6);
+  opacity: 0; transform: scale(0.3);
+  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.3s, height 0.3s, margin 0.3s, border-radius 0.3s;
+}
+.loupe[data-mode='zoom'] .loupe-lens { opacity: 1; transform: scale(1); }
+.loupe[data-mode='drop'] .loupe-lens {
+  opacity: 1; transform: scale(1); --size: 30px; background-image: none !important; background-color: rgba(60, 46, 36, 0.85);
+  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
+}
+.loupe.is-down .loupe-lens { transform: scale(0.92); }
+.loupe-label {
+  position: absolute; left: 0; top: calc(var(--size) / 2 + 10px); translate: -50% 0; white-space: nowrap;
+  font-size: 0.8rem; color: var(--paper); background: rgba(7, 6, 8, 0.75); padding: 3px 9px; border-radius: 99px;
+}
+.loupe[data-mode='drop'] .loupe-label { top: 26px; color: var(--ink-on-paper); background: rgba(235, 230, 220, 0.9); }
+.loupe[data-mode='zoom'] .loupe-label::after { content: 'Click to open'; }
+.loupe[data-mode='drop'] .loupe-label::after { content: 'Drop water'; }
+.loupe:not([data-mode='zoom']):not([data-mode='drop']) .loupe-label { display: none; }
+.loupe-on .art-open, .drop-on .ink-veil { cursor: none; }
+
+/* ---------- Page transition ink ---------- */
+.page-ink { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 280; pointer-events: none; display: none; }
+.page-ink.is-on { display: block; }
 
 /* ---------- Pinned horizontal scroll ---------- */
 .characters-teaser { padding-top: var(--row-gap); }

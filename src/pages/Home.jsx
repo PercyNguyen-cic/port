@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from '../lib/gsap';
 import { useGsapContext } from '../hooks/useGsapContext';
@@ -9,9 +9,6 @@ import { ScrollStrip } from '../components/motion/ScrollStrip';
 import { Artwork } from '../components/Artwork';
 import { CourseSection } from '../components/Layout';
 import { art, galleryAll, galleryRows, inktober, sheetsAll } from '../data/works';
-import { prefersReducedMotion } from '../lib/gsap';
-
-const KaidaScene = lazy(() => import('../webgl/KaidaScene'));
 
 function Hero() {
   const ref = useRef(null);
@@ -20,8 +17,7 @@ function Hero() {
     ({ motion }) => {
       if (!motion) return;
       const tl = gsap.timeline({ delay: 0.25 });
-      tl.from('.hero-scene', { opacity: 0, scale: 1.04, duration: 1.6, ease: 'power2.out' })
-        .from('.hero-line > span', { yPercent: 105, duration: 1.4, ease: 'expo.out' }, '-=1.2')
+      tl.from('.hero-line > span', { yPercent: 105, duration: 1.4, ease: 'expo.out', stagger: 0.12 })
         .from('.hero-sub', { opacity: 0, y: 16, duration: 1, ease: 'power3.out' }, '-=0.9')
         .from('.hero-cue', { opacity: 0, duration: 1 }, '-=0.6');
     },
@@ -31,30 +27,14 @@ function Hero() {
 
   return (
     <section ref={ref} className="hero">
-      <div className="hero-scene">
-        <img
-          className="hero-still"
-          src="/media/kaida/still-2350.webp"
-          srcSet="/media/kaida/still-1200.webp 1200w, /media/kaida/still-2350.webp 2350w"
-          sizes="100vw"
-          width="2350"
-          height="1000"
-          alt="Kaida: three dark-haired girls in black and red, one with a stitched grin, strung together by a rope of skull beads."
-          fetchpriority="high"
-        />
-        {!prefersReducedMotion() && (
-          <Suspense fallback={null}>
-            <KaidaScene />
-          </Suspense>
-        )}
-      </div>
-      <div className="hero-name-wrap">
-        <h1 className="hero-name">
-          <span className="hero-line">
-            <ScrambleText text="Percy Nguyen" duration={1.5} delay={0.3} onHover={false} />
-          </span>
-        </h1>
-      </div>
+      <h1 className="hero-name">
+        <span className="hero-line">
+          <ScrambleText text="Percy" duration={1.3} delay={0.3} onHover={false} />
+        </span>
+        <span className="hero-line">
+          <ScrambleText text="Nguyen" duration={1.4} delay={0.42} onHover={false} />
+        </span>
+      </h1>
       <div className="hero-foot">
         <p className="hero-sub">Illustrator, Business owner, Teacher</p>
         <p className="hero-cue" aria-hidden="true">Scroll</p>

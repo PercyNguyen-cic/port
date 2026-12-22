@@ -5,6 +5,8 @@ import { LightboxProvider } from './components/Lightbox';
 import { Header, Footer } from './components/Layout';
 import { gsap, ScrollTrigger, prefersReducedMotion } from './lib/gsap';
 import Home from './pages/Home';
+import { Loupe } from './components/fx/Loupe';
+import { PageInk } from './components/fx/PageInk';
 
 const InkBackground = lazy(() => import('./webgl/InkBackground').then((m) => ({ default: m.InkBackground })));
 const Characters = lazy(() => import('./pages/Characters'));
@@ -39,10 +41,7 @@ function RouteEffects({ mainRef }) {
     document.title = TITLES[pathname] || 'Percy Nguyen';
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
     else window.scrollTo(0, 0);
-    if (!first.current && !prefersReducedMotion()) {
-      gsap.fromTo(mainRef.current, { opacity: 0 }, { opacity: 1, duration: 0.6, ease: 'power2.out' });
-    }
-    first.current = false;
+    first.current = false; // page arrival is handled by <PageInk />
   }, [pathname, lenis, mainRef]);
 
   useEffect(() => {
@@ -78,6 +77,8 @@ export default function App() {
         <Suspense fallback={null}>
           <InkBackground />
         </Suspense>
+        <PageInk />
+        <Loupe />
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
         <main id="main" ref={main}>

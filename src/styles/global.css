@@ -485,3 +485,15 @@ html[data-theme='lori'] .footer-name { color: var(--lori); }
   .lori-step.is-wide .lori-step-copy { grid-template-columns: 1fr; }
   .lori-step.is-wide .lori-p { margin-top: 20px; }
 }
+
+/* Lori and his tools glow mint and lift a little under the pointer. `scale` (not transform)
+   so it stacks with the title screen's drift animation. */
+.lori-glow { transition: scale 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s; }
+@media (hover: hover) {
+  .lori-glow:hover {
+    scale: 1.07;
+    filter: drop-shadow(0 0 6px rgba(80, 191, 156, 0.85)) drop-shadow(0 0 22px rgba(80, 191, 156, 0.55));
+  }
+}
+@media (prefers-reduced-motion: reduce) { .lori-glow:hover { scale: 1; } }
+.lori-title .lori-glow { z-index: 1; }

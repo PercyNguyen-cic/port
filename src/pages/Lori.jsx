@@ -29,7 +29,7 @@ function TitleScreen() {
           {TITLE_LAYERS.map((l) => (
             <img
               key={l.key}
-              className={`lori-layer${l.pulse ? ' is-pulse' : ''}`}
+              className={`lori-layer${l.pulse ? ' is-pulse' : ''}${l.key === 'menu_lori' ? ' lori-glow' : ''}`}
               src={`${M}/${l.key}.webp`}
               alt=""
               aria-hidden="true"
@@ -149,12 +149,22 @@ export default function Lori() {
                 <p className="lori-p">{s.text}</p>
               </div>
               <div className={`lori-step-art${s.cutout ? ' is-cutout' : ''}`}>
-                {s.img && <img src={s.img.src} width={s.img.w} height={s.img.h} alt={s.img.alt} loading="lazy" decoding="async" />}
+                {s.img && (
+                  <img
+                    className={s.cutout ? 'lori-glow' : undefined}
+                    src={s.img.src}
+                    width={s.img.w}
+                    height={s.img.h}
+                    alt={s.img.alt}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
                 {s.parts && (
                   <div className="lori-parts">
-                    <img src={`${M}/chert.webp`} width="88" height="101" alt="A chipped Onondaga chert point." loading="lazy" />
-                    <img src={`${M}/dogwood.webp`} width="418" height="289" alt="A red osier dogwood shaft." loading="lazy" />
-                    <img src={`${M}/rawhide.webp`} width="141" height="560" alt="A strip of wet rawhide for the binding." loading="lazy" />
+                    <img className="lori-glow" src={`${M}/chert.webp`} width="88" height="101" alt="A chipped Onondaga chert point." loading="lazy" />
+                    <img className="lori-glow" src={`${M}/dogwood.webp`} width="418" height="289" alt="A red osier dogwood shaft." loading="lazy" />
+                    <img className="lori-glow" src={`${M}/rawhide.webp`} width="141" height="560" alt="A strip of wet rawhide for the binding." loading="lazy" />
                   </div>
                 )}
               </div>
@@ -188,7 +198,7 @@ export default function Lori() {
               History. Their feedback was positive.
             </p>
           </div>
-          <img className="lori-head" src={`${M}/lori-head.webp`} width="400" height="328" alt="" loading="lazy" />
+          <img className="lori-head lori-glow" src={`${M}/lori-head.webp`} width="400" height="328" alt="" loading="lazy" />
         </div>
       </section>
 

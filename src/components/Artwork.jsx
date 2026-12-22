@@ -1,41 +1,33 @@
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { useLightbox } from './Lightbox';
 import { InkReveal } from './motion/InkReveal';
-import { gsap } from '../lib/gsap';
-import { useGsapContext } from '../hooks/useGsapContext';
+import { prefersReducedMotion } from '../lib/gsap';
+
+const KaidaScene = lazy(() => import('../webgl/KaidaScene'));
 
 /**
  * One piece: never cropped (its box takes the image's own aspect ratio), opens the
- * full-size viewer on click. It "develops" the first time it scrolls into view. With
- * `reveal`, it starts under a sheet of paper that the visitor washes away, then dries.
+ * full-size viewer on click. With `reveal`, it starts under a sheet of paper that the
+ * visitor washes away. A `live` piece (Kaida) plays its animated layers over the still.
  */
 export function Artwork({ item, group, index, sizes = '50vw', reveal = false, caption = true, eager = false, className = '' }) {
   const openLightbox = useLightbox();
   const ref = useRef(null);
   const imgRef = useRef(null);
   const [veiled, setVeiled] = useState(reveal);
-  const [drying, setDrying] = useState(false);
-  const zoomSrc = item.full; // the loupe reads detail from the full-resolution original
+  const [near, setNear] = useState(false);
 
-  useGsapContext(
-    ({ motion }) => {
-      if (!motion || reveal || eager) return;
-      gsap.from(imgRef.current, {
-        filter: 'blur(14px) saturate(0.1) brightness(1.25)',
-        scale: 1.035,
-        duration: 1.4,
-        ease: 'power2.out',
-        clearProps: 'filter,scale',
-        scrollTrigger: { trigger: ref.current, start: 'top 88%', once: true },
-      });
-    },
-    [],
-    ref
-  );
+  // A live piece loads its scene only once it is close to the screen.
+  useEffect(() => {
+    if (!item.live || prefersReducedMotion()) return undefined;
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && setNear(true), { rootMargin: '600px 0px' });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, [item.live]);
 
   return (
-    <figure ref={ref} className={`art ${className}`} style={{ '--r': item.ratio, '--c': item.color }}>
-      <div className={`art-frame${drying ? ' is-drying' : ''}`}>
+    <figure ref={ref} className={`art${item.live ? ' art-live' : ''} ${className}`} style={{ '--r': item.ratio, '--c': item.color }}>
+      <div className="art-frame">
         <button
           type="button"
           className="art-open"
@@ -53,18 +45,14 @@ export function Artwork({ item, group, index, sizes = '50vw', reveal = false, ca
             alt={item.alt}
             loading={eager ? 'eager' : 'lazy'}
             decoding="async"
-            data-zoom={zoomSrc}
           />
+          {near && (
+            <Suspense fallback={null}>
+              <KaidaScene />
+            </Suspense>
+          )}
         </button>
-        {veiled && (
-          <InkReveal
-            onRevealed={() => {
-              setVeiled(false);
-              setDrying(true);
-              setTimeout(() => setDrying(false), 2200);
-            }}
-          />
-        )}
+        {veiled && <InkReveal onRevealed={() => setVeiled(false)} />}
       </div>
       {caption && (item.title || item.note) && (
         <figcaption>

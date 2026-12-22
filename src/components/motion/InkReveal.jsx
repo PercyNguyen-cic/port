@@ -94,7 +94,7 @@ export function InkReveal({ onRevealed }) {
 
     const cv = canvas.current;
     const dpr = cv.width / rect.width;
-    bloom(cv, { cover: paper.current, x: (clientX - rect.left) * dpr, y: (clientY - rect.top) * dpr, duration: 2.8, soak: 0.6, onDone: onRevealed });
+    bloom(cv, { cover: paper.current, x: (clientX - rect.left) * dpr, y: (clientY - rect.top) * dpr, duration: 5.6, soak: 0.6, onDone: onRevealed });
   };
 
   const onKey = (e) => {

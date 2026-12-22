@@ -43,7 +43,26 @@ const TITLE = {
   'project-hail-mary': ['Project Hail Mary', 'Fan art'],
 };
 
+/** Kaida is painted in layers and plays live in the gallery (see webgl/KaidaScene); this still stands in for it. */
+const LIVE = {
+  kaida: {
+    slug: 'kaida',
+    live: true,
+    w: 2350,
+    h: 1000,
+    ratio: 2.35,
+    color: '#141212',
+    title: 'Kaida',
+    note: 'Character illustration',
+    alt: 'Kaida: three dark-haired girls in black and red, one with a stitched grin, strung together by a rope of skull beads.',
+    src: '/media/kaida/still-1200.webp',
+    srcset: '/media/kaida/still-1200.webp 1200w, /media/kaida/still-2350.webp 2350w',
+    full: '/media/kaida/still-2350.webp',
+  },
+};
+
 export function art(slug) {
+  if (LIVE[slug]) return LIVE[slug];
   const m = manifest[slug];
   if (!m) throw new Error(`Unknown artwork: ${slug}`);
   const [title = '', note = ''] = TITLE[slug] || [];
@@ -69,10 +88,11 @@ export function art(slug) {
 /** Home gallery, in rows. `reveal` marks the wide pieces that sit under paper until clicked. */
 export const galleryRows = [
   { kind: 'row', items: ['misdemeanors-at-the-cult', 'red-sun', 'tsurumi'] },
-  { kind: 'bleed', items: ['project-hail-mary'], reveal: true },
+  { kind: 'bleed', items: ['kaida'], reveal: true },
   { kind: 'row', items: ['ghost-masks', 'red-hat'] },
   { kind: 'row', items: ['lineup-trio', 'skarra-duskmoor'], reveal: ['lineup-trio'] },
   { kind: 'row', items: ['yellow-katana', 'fox', 'lilac'] },
+  { kind: 'bleed', items: ['project-hail-mary'], reveal: true },
   { kind: 'row', items: ['helmet-and-sword', 'veiled'], reveal: ['helmet-and-sword'] },
   { kind: 'row', items: ['red-portrait', 'dainsleif', 'three-adventurers'] },
 ];

@@ -1,4 +1,4 @@
-import { Suspense, useMemo, useRef, useState } from 'react';
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { Canvas, useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import layout from '../data/kaida.json';
@@ -154,7 +154,7 @@ function Layer({ meta, texture, order, shared }) {
 function Rig({ onReady }) {
   const urls = layout.layers.map((l) => `/media/kaida/${l.name}.webp`);
   const textures = useLoader(THREE.TextureLoader, urls);
-  const { camera, size } = useThree();
+  const { camera, size, gl } = useThree();
   const shared = useMemo(
     () => ({
       uTime: { value: 0 },
@@ -170,21 +170,18 @@ function Rig({ onReady }) {
   useFrame((state, delta) => {
     const W = layout.width;
     const H = layout.height;
+    // The frame has the painting's own shape, so show all of it (contain, never crop).
     const aspect = size.width / size.height;
-    // Wide screens see the whole painting; narrow screens see a slice that pans slowly.
     let viewW = W;
     let viewH = W / aspect;
-    let cx = W / 2;
-    if (viewH > H * 1.02) {
-      viewH = H * 1.02;
-      viewW = viewH * aspect;
-      const span = (W - viewW) / 2;
-      cx = W / 2 + Math.sin(state.clock.elapsedTime * 0.2) * span * 0.92;
+    if (viewH < H) {
+      viewH = H;
+      viewW = H * aspect;
     }
     // Orthographic frustum edges are relative to the camera, so move the camera, then size the frame.
     camera.manual = true;
     camera.zoom = 1;
-    camera.position.set(cx, -H / 2, 10);
+    camera.position.set(W / 2, -H / 2, 10);
     camera.rotation.set(0, 0, 0); // R3F aims new cameras at the origin; keep this one looking straight ahead
     camera.left = -viewW / 2;
     camera.right = viewW / 2;
@@ -197,8 +194,11 @@ function Rig({ onReady }) {
     mouse.current.y += (-(motion.mouse.y - 0.5) * 2 - mouse.current.y) * k;
     shared.uTime.value += delta;
     shared.uMouse.value.set(mouse.current.x, mouse.current.y);
+    // Scroll drift, relative to where the piece sits on screen: near layers slide a little past far ones.
     const vh = window.innerHeight || 1;
-    shared.uDrift.value += (Math.min(motion.scroll / vh, 1.2) - shared.uDrift.value) * k;
+    const r = gl.domElement.getBoundingClientRect();
+    const off = Math.max(-1, Math.min(1, (r.top + r.height / 2 - vh / 2) / vh));
+    shared.uDrift.value += (-off * 0.05 - shared.uDrift.value) * k;
     shared.uOpacity.value = Math.min(1, shared.uOpacity.value + delta * 1.5);
     if (!ready.current && shared.uOpacity.value >= 1) {
       ready.current = true;
@@ -209,12 +209,20 @@ function Rig({ onReady }) {
   return layout.layers.map((meta, i) => <Layer key={meta.name} meta={meta} texture={textures[i]} order={i} shared={shared} />);
 }
 
-/** The living hero: Kaida's three figures, cut out and moving over the site background. */
+/** Kaida's three figures, cut out and moving in her gallery frame. Renders only while on screen. */
 export default function KaidaScene() {
   const [live, setLive] = useState(false);
+  const [onScreen, setOnScreen] = useState(true);
+  const box = useRef(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setOnScreen(e.isIntersecting));
+    io.observe(box.current);
+    return () => io.disconnect();
+  }, []);
   return (
-    <div className={`kaida-canvas${live ? ' is-live' : ''}`} aria-hidden="true">
+    <div ref={box} className={`kaida-canvas${live ? ' is-live' : ''}`} aria-hidden="true">
       <Canvas
+        frameloop={onScreen ? 'always' : 'never'}
         orthographic
         camera={{ position: [layout.width / 2, -layout.height / 2, 10], near: 0.1, far: 100, zoom: 1 }}
         dpr={[1, 1.75]}

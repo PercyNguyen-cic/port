@@ -167,34 +167,12 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .ink-veil.is-spreading .ink-veil-hint, .ink-veil.is-spreading .ink-veil-damp { opacity: 0; }
 .ink-veil:focus-visible { outline-offset: -6px; outline-color: var(--ink-on-paper); }
 /* Freshly revealed art is still wet: richer and darker, then it dries to its true colours. */
-.art-frame.is-drying img { animation: dry 2.2s ease-out; }
-@keyframes dry { from { filter: saturate(1.45) contrast(1.1) brightness(0.84); } to { filter: none; } }
-
-/* ---------- Loupe cursor ---------- */
-/* The outer element only follows the pointer (GSAP moves it); the lens inside does the showing. */
-.loupe { position: fixed; left: 0; top: 0; z-index: 250; pointer-events: none; width: 0; height: 0; }
-.loupe-lens {
-  position: absolute; left: 0; top: 0; width: var(--size); height: var(--size); margin: calc(var(--size) / -2) 0 0 calc(var(--size) / -2);
-  border-radius: 50%; background-repeat: no-repeat; background-color: #111;
-  box-shadow: 0 0 0 1px rgba(235, 230, 220, 0.85), 0 24px 60px rgba(0, 0, 0, 0.6);
-  opacity: 0; transform: scale(0.3);
-  transition: opacity 0.25s, transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.3s, height 0.3s, margin 0.3s, border-radius 0.3s;
-}
-.loupe[data-mode='zoom'] .loupe-lens { opacity: 1; transform: scale(1); }
-.loupe[data-mode='drop'] .loupe-lens {
-  opacity: 1; transform: scale(1); --size: 30px; background-image: none !important; background-color: rgba(60, 46, 36, 0.85);
-  border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35);
-}
-.loupe.is-down .loupe-lens { transform: scale(0.92); }
-.loupe-label {
-  position: absolute; left: 0; top: calc(var(--size) / 2 + 10px); translate: -50% 0; white-space: nowrap;
-  font-size: 0.8rem; color: var(--paper); background: rgba(7, 6, 8, 0.75); padding: 3px 9px; border-radius: 99px;
-}
-.loupe[data-mode='drop'] .loupe-label { top: 26px; color: var(--ink-on-paper); background: rgba(235, 230, 220, 0.9); }
-.loupe[data-mode='zoom'] .loupe-label::after { content: 'Click to open'; }
-.loupe[data-mode='drop'] .loupe-label::after { content: 'Drop water'; }
-.loupe:not([data-mode='zoom']):not([data-mode='drop']) .loupe-label { display: none; }
-.loupe-on .art-open, .drop-on .ink-veil { cursor: none; }
+/* Kaida plays live over her still once the scene is ready. */
+.kaida-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; pointer-events: none; }
+.kaida-canvas.is-live { opacity: 1; }
+.art-frame:has(.kaida-canvas.is-live) .art-open img { opacity: 0; transition: opacity 0.8s; }
+.art-live .art-frame { background: transparent; }
+.art-live .art-open { position: relative; }
 
 /* ---------- Page transition ink ---------- */
 .page-ink { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 280; pointer-events: none; display: none; }

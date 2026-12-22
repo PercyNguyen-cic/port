@@ -5,7 +5,6 @@ import { LightboxProvider } from './components/Lightbox';
 import { Header, Footer } from './components/Layout';
 import { gsap, ScrollTrigger, prefersReducedMotion } from './lib/gsap';
 import Home from './pages/Home';
-import { Loupe } from './components/fx/Loupe';
 import { PageInk } from './components/fx/PageInk';
 
 const InkBackground = lazy(() => import('./webgl/InkBackground').then((m) => ({ default: m.InkBackground })));
@@ -78,7 +77,6 @@ export default function App() {
           <InkBackground />
         </Suspense>
         <PageInk />
-        <Loupe />
         <a className="skip-link" href="#main">Skip to content</a>
         <Header />
         <main id="main" ref={main}>

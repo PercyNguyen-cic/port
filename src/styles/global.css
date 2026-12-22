@@ -31,7 +31,7 @@
 *::before,
 *::after { box-sizing: border-box; }
 html, body { margin: 0; }
-html { background: var(--lamp); color-scheme: dark; }
+html { background: var(--lamp); color-scheme: dark; overflow-x: clip; }
 body {
   color: var(--paper);
   font-family: var(--f-body);
@@ -86,21 +86,36 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .site-nav a { font-family: var(--f-display); font-weight: 800; font-size: 4rem; line-height: 1; text-transform: uppercase; }
 }
 
-/* ---------- Hero ---------- */
+/* ---------- Hero: Kaida, cut out and moving, above the name ---------- */
 .hero {
   min-height: 100svh; display: flex; flex-direction: column; justify-content: flex-end;
-  padding: calc(var(--header-h) + 24px) var(--margin) clamp(20px, 3vw, 40px);
+  padding: calc(var(--header-h) + 8px) var(--margin) clamp(20px, 3vw, 40px);
 }
+.hero-scene {
+  position: relative; width: min(100vw, (100svh - var(--header-h) - 13vw - 100px) * 2.35); aspect-ratio: 2.35;
+  align-self: center; flex: none;
+}
+.hero-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity 0.8s; }
+.kaida-canvas { position: absolute; inset: 0; opacity: 0; transition: opacity 0.6s; }
+.kaida-canvas.is-live { opacity: 1; }
+.kaida-canvas.is-live + .hero-still, .hero-scene:has(.kaida-canvas.is-live) .hero-still { opacity: 0; }
+.hero-name-wrap { container-type: inline-size; position: relative; z-index: 2; margin-top: -0.06em; }
 .hero-name {
-  font-family: var(--f-display); font-weight: 850; text-transform: uppercase;
-  font-size: min(33vw, (100svh - 250px) / 1.56); line-height: 0.78; letter-spacing: -0.015em;
-  margin-left: -0.04em;
+  font-family: var(--f-display); font-weight: 850; text-transform: uppercase; white-space: nowrap;
+  font-size: 19.4cqi; line-height: 0.8; letter-spacing: -0.015em; margin-left: -0.04em; margin-top: -0.24em;
+  mix-blend-mode: difference;
 }
 .hero-line { display: block; overflow: hidden; padding-top: 0.04em; }
 .hero-line > span { display: block; }
-.hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: clamp(20px, 3vw, 40px); }
+.hero-foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: clamp(14px, 2vw, 28px); }
 .hero-sub { font-size: var(--t-lede); max-width: 30ch; line-height: 1.4; }
 .hero-cue { color: var(--ash); font-size: var(--t-small); }
+@media (max-width: 700px) {
+  /* Narrow screens: a taller window onto the painting that pans across all three figures. */
+  .hero-scene { width: calc(100% + 2 * var(--margin)); margin-inline: calc(-1 * var(--margin)); aspect-ratio: auto; height: 62svh; }
+  .hero-still { object-fit: cover; object-position: 50% 50%; }
+  .hero-name { margin-top: -0.2em; }
+}
 
 /* ---------- Quote + section heads ---------- */
 .quote { padding-block: clamp(110px, 18vw, 280px); }
@@ -164,7 +179,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .characters-teaser { padding-top: var(--row-gap); }
 .hs { position: relative; }
 .hs-track {
-  display: flex; gap: clamp(16px, 2vw, 32px); align-items: flex-end;
+  position: relative; display: flex; gap: clamp(16px, 2vw, 32px); align-items: flex-end;
   overflow-x: auto; scroll-snap-type: x mandatory; padding: 0 var(--margin) 24px; scrollbar-width: none;
 }
 .hs-track::-webkit-scrollbar { display: none; }
@@ -191,7 +206,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- Inktober strip ---------- */
 .inktober { padding-block: calc(var(--row-gap) * 1.2) var(--row-gap); }
 .strip { display: grid; gap: clamp(12px, 1.6vw, 24px); overflow-x: clip; }
-.strip-row { display: flex; gap: clamp(12px, 1.6vw, 24px); overflow-x: auto; padding-inline: var(--margin); scroll-snap-type: x proximity; scrollbar-width: none; }
+.strip-row { position: relative; display: flex; gap: clamp(12px, 1.6vw, 24px); overflow-x: auto; padding-inline: var(--margin); scroll-snap-type: x proximity; scrollbar-width: none; }
 .strip-row::-webkit-scrollbar { display: none; }
 .strip-card { flex: none; width: 62vw; scroll-snap-align: start; }
 .strip-caption { margin-top: 10px; font-size: var(--t-small); color: var(--ash); }

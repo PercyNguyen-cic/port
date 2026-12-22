@@ -407,12 +407,10 @@ html[data-theme='lori'] {
   --ash: #a8c7d3; --smoke: rgba(80, 191, 156, 0.28);
   background: #173250; transition: background 0.6s;
 }
-html[data-theme='lori'] .webgl-bg { opacity: 0; }
 html[data-theme='lori'] .site-header { mix-blend-mode: normal; color: var(--paper); }
 html[data-theme='lori'] ::selection { background: var(--lori); color: #173250; }
 html[data-theme='lori'] .site-footer { background: #10263f; border-top-color: var(--lori-teal); }
 html[data-theme='lori'] .footer-name { color: var(--lori); }
-.webgl-bg { transition: opacity 0.6s; }
 .lori { --lori: #50bf9c; --lori-teal: #1680a1; }
 .lori-title-fig { background: #10263f; }
 .lori-name { font-size: clamp(4.2rem, 12.5vw, 13rem); max-width: 9ch; }

@@ -19,6 +19,7 @@ const fragment = /* glsl */ `
   uniform float uStir;
   uniform vec2 uMouse;
   uniform vec3 uSplash; // x, y (0..1), seconds since the drop
+  uniform float uTheme; // 0 = lamp black and oxblood, 1 = Time Traveller Lori's blue, teal and mint
 
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
   float noise(vec2 p) {
@@ -61,15 +62,18 @@ const fragment = /* glsl */ `
     );
     float f = fbm(field + 3.6 * r);
 
-    vec3 lamp = vec3(0.035, 0.032, 0.036);
-    vec3 oxblood = vec3(0.30, 0.045, 0.05);
-    vec3 umber = vec3(0.12, 0.07, 0.06);
+    // Ink colours, crossfaded per page theme (Lori: #173250, #1680a1, #50bf9c).
+    vec3 lamp = mix(vec3(0.035, 0.032, 0.036), vec3(0.090, 0.196, 0.314), uTheme);
+    vec3 umber = mix(vec3(0.12, 0.07, 0.06), vec3(0.086, 0.502, 0.631), uTheme);
+    vec3 oxblood = mix(vec3(0.30, 0.045, 0.05), vec3(0.314, 0.749, 0.612), uTheme);
     vec3 paper = vec3(0.92, 0.90, 0.86);
+    float wUmber = mix(0.55, 0.42, uTheme);
+    float wBlood = mix(0.75, 0.38, uTheme);
 
     vec3 col = lamp;
-    col = mix(col, umber, smoothstep(0.35, 0.8, f) * 0.55);
-    col = mix(col, oxblood, smoothstep(0.55, 0.95, f * (0.6 + r.x)) * 0.75);
-    col = mix(col, lamp * 0.4, smoothstep(0.25, 0.75, length(q) - 0.35) * 0.65);
+    col = mix(col, umber, smoothstep(0.35, 0.8, f) * wUmber);
+    col = mix(col, oxblood, smoothstep(0.55, 0.95, f * (0.6 + r.x)) * wBlood);
+    col = mix(col, lamp * mix(0.4, 0.62, uTheme), smoothstep(0.25, 0.75, length(q) - 0.35) * 0.65);
     col += paper * pow(smoothstep(0.62, 1.0, f * r.y * 1.25), 3.0) * 0.08;
     col += paper * near * 0.035;
     col += paper * ring * 0.06;
@@ -84,7 +88,13 @@ const fragment = /* glsl */ `
 
 function InkPlane({ still }) {
   const material = useRef(null);
-  const { size, gl } = useThree();
+  const { size, gl, invalidate } = useThree();
+  // Reduced motion only redraws on demand, so redraw when the page theme changes.
+  useEffect(() => {
+    const mo = new MutationObserver(() => invalidate());
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
+  }, [invalidate]);
   const smooth = useRef({ x: 0.5, y: 0.5, stir: 0, scroll: 0 });
 
   const uniforms = useMemo(
@@ -95,6 +105,7 @@ function InkPlane({ still }) {
       uStir: { value: 0 },
       uMouse: { value: [0.5, 0.5] },
       uSplash: { value: [0.5, 0.5, 99] },
+      uTheme: { value: document.documentElement.dataset.theme === 'lori' ? 1 : 0 },
     }),
     []
   );
@@ -103,6 +114,9 @@ function InkPlane({ still }) {
     const u = material.current.uniforms;
     const dpr = gl.getPixelRatio();
     u.uRes.value = [size.width * dpr, size.height * dpr];
+    // The page sets data-theme on <html>; the ink eases into that page's colours.
+    const theme = document.documentElement.dataset.theme === 'lori' ? 1 : 0;
+    u.uTheme.value = still ? theme : u.uTheme.value + (theme - u.uTheme.value) * (1 - Math.exp(-delta * 3));
     if (still) return;
     const s = smooth.current;
     const k = 1 - Math.exp(-delta * 3.5); // frame-rate independent easing

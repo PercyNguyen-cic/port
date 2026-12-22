@@ -64,7 +64,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 /* ---------- First-visit loader ---------- */
 html.is-booting { overflow: hidden; }
 .loader {
-  position: fixed; inset: 0; z-index: 400; background: var(--lamp);
+  position: fixed; inset: 0; z-index: 400; background: #070608;
   display: grid; grid-template-rows: var(--header-h) 1fr auto;
   padding: 0 var(--margin) clamp(16px, 3vw, 36px);
 }
@@ -371,6 +371,8 @@ html.is-booting { overflow: hidden; }
 .rate-text { color: var(--ash); margin-top: 14px; max-width: 38ch; }
 .rate-art { max-height: 78vh; display: flex; justify-content: center; }
 .rate-art .art { width: min(100%, calc(70vh * var(--r))); }
+.rate-art.is-pages { flex-direction: column; gap: 16px; max-height: none; }
+.rate-art.is-pages .art { width: 100%; }
 .enquire { padding-block: var(--row-gap); }
 .enquire-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 36px; }
 .enquire-alt { color: var(--ash); }
@@ -399,7 +401,20 @@ html.is-booting { overflow: hidden; }
 }
 
 /* ---------- Time Traveller Lori ---------- */
-.lori { --lori: #5fd0b4; }
+/* The Lori page takes on the game's own colours: deep blue, teal and mint. */
+html[data-theme='lori'] {
+  --lamp: #173250; --lori: #50bf9c; --lori-teal: #1680a1;
+  --ash: #a8c7d3; --smoke: rgba(80, 191, 156, 0.28);
+  background: #173250; transition: background 0.6s;
+}
+html[data-theme='lori'] .webgl-bg { opacity: 0; }
+html[data-theme='lori'] .site-header { mix-blend-mode: normal; color: var(--paper); }
+html[data-theme='lori'] ::selection { background: var(--lori); color: #173250; }
+html[data-theme='lori'] .site-footer { background: #10263f; border-top-color: var(--lori-teal); }
+html[data-theme='lori'] .footer-name { color: var(--lori); }
+.webgl-bg { transition: opacity 0.6s; }
+.lori { --lori: #50bf9c; --lori-teal: #1680a1; }
+.lori-title-fig { background: #10263f; }
 .lori-name { font-size: clamp(4.2rem, 12.5vw, 13rem); max-width: 9ch; }
 .lori-facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; margin-top: 56px; border-top: 1px solid var(--smoke); padding-top: 24px; }
 .lori-facts dt { color: var(--ash); font-size: var(--t-small); margin-bottom: 6px; }
@@ -438,7 +453,7 @@ html.is-booting { overflow: hidden; }
 
 /* The three screens in their half circle, tilted back. */
 .lori-setup { display: flex; perspective: 1400px; transform-style: preserve-3d; padding-block: 24px; }
-.lori-screen { width: 33.333%; border: clamp(3px, 0.5vw, 7px) solid #141214; border-radius: 4px; transform-style: preserve-3d; }
+.lori-screen { width: 33.333%; border: clamp(3px, 0.5vw, 7px) solid #0d1f33; border-radius: 4px; transform-style: preserve-3d; }
 .lori-screen-1 { transform: rotateX(18deg) rotateY(38deg); transform-origin: right center; }
 .lori-screen-2 { transform: rotateX(18deg); }
 .lori-screen-3 { transform: rotateX(18deg) rotateY(-38deg); transform-origin: left center; }
@@ -460,12 +475,12 @@ html.is-booting { overflow: hidden; }
 .lori-parts img:nth-child(3) { width: 12%; }
 
 .lori-decisions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px clamp(24px, 3vw, 48px); margin-top: clamp(40px, 5vw, 72px); }
-.lori-decisions dt { font-weight: 600; font-size: 1.2rem; padding-top: 16px; border-top: 2px solid var(--lori); }
+.lori-decisions dt { font-weight: 600; font-size: 1.2rem; padding-top: 16px; border-top: 2px solid var(--lori-teal); }
 .lori-decisions dd { color: var(--ash); margin-top: 10px; }
 .lori-head { width: min(100%, 360px); justify-self: center; }
 .lori-play { padding-bottom: var(--row-gap); }
-.lori-button { margin-top: 32px; background: var(--lori); color: #06211b; }
-.lori-button:hover { background: #8ae6cf; }
+.lori .lori-button { margin-top: 32px; background: var(--lori); color: #173250; }
+.lori .lori-button:hover { background: #7fd8bb; }
 .lori-credit { color: var(--ash); font-size: var(--t-small); margin-top: 40px; }
 @media (max-width: 900px) {
   .lori-two, .lori-step, .lori-decisions { grid-template-columns: 1fr; }

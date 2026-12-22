@@ -8,6 +8,7 @@ const ALT = {
   'red-portrait': 'Portrait of a man painted entirely in reds, framed by black ink and vertical lettering.',
   'red-hat': 'Woman in a wide red hat and red jacket, smoking, painted in loose reds and creams.',
   'yellow-katana': 'Long-haired figure with long ears and a katana, in a dark green coat, against a diagonal yellow band.',
+  'throne-knight': 'A knight in dark armour and a bronze helmet slumped on a carved throne, gripping a sword, in a bright tiled hall with weapons blurred in the foreground.',
   'red-sun': 'Tall figure in flowing black robes carrying a long-haired figure with rabbit ears, against a red sun.',
   fox: 'Round orange fox-like creature with big green eyes curled up beside a snail.',
   'three-adventurers': 'Character sheet of three adventurers in full figure with bust portraits below, inside an ornamental frame.',
@@ -87,9 +88,9 @@ export function art(slug) {
 
 /** Home gallery, in rows. `reveal` marks the wide pieces that sit under paper until clicked. */
 export const galleryRows = [
-  { kind: 'row', items: ['misdemeanors-at-the-cult', 'red-sun', 'tsurumi'] },
+  { kind: 'row', items: ['misdemeanors-at-the-cult', 'ghost-masks', 'tsurumi'] },
   { kind: 'bleed', items: ['kaida'], reveal: true },
-  { kind: 'row', items: ['ghost-masks', 'red-hat'] },
+  { kind: 'row', items: ['red-sun', 'red-hat'] },
   { kind: 'row', items: ['lineup-trio', 'skarra-duskmoor'], reveal: ['lineup-trio'] },
   { kind: 'row', items: ['yellow-katana', 'fox', 'lilac'] },
   { kind: 'bleed', items: ['project-hail-mary'], reveal: true },

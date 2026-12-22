@@ -720,5 +720,16 @@
   "src": "/media/inktober/inktober-27.webp",
   "prompt": "Beast",
   "day": 27
+ },
+ "throne-knight": {
+  "w": 2576,
+  "h": 1096,
+  "kind": "work",
+  "ext": "jpg",
+  "sizes": [
+   960,
+   1920
+  ],
+  "color": "#94877e"
  }
 }

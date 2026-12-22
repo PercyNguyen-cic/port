@@ -44,6 +44,8 @@ function RouteEffects({ mainRef }) {
   const lastPath = useRef(pathname);
 
   useLayoutEffect(() => {
+    // Pages with their own palette (the Lori case study wears the game's colours).
+    document.documentElement.dataset.theme = pathname === '/lori' ? 'lori' : '';
     document.title = TITLES[pathname] || (pathname === '/characters' ? TITLES['/'] : 'Page not found | Percy Nguyen');
     if (lenis) lenis.scrollTo(0, { immediate: true, force: true });
     else window.scrollTo(0, 0);
